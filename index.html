@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8" />
+<title>Aprenda arraylist com nosso grupinho</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --azul:#0077ff; --azul-esc:#005fcc; --cinza:#f0f2f5;
+    --texto:#222; --branco:#fff; --fundo-esc:#1e1e2f; --texto-claro:#eee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',sans-serif;background:var(--cinza);color:var(--texto);padding:20px;transition:background .2s,color .2s}
+  body.dark{background:var(--fundo-esc);color:var(--texto-claro)}
+
+  /* Toggle */
+  #modoToggle{position:fixed;top:15px;right:15px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--branco);border:2px solid #ccc;z-index:1200;cursor:pointer}
+  body.dark #modoToggle{background:#222;color:#fff;border-color:#444}
+
+  header{text-align:center;margin-bottom:18px}
+  header h1{font-size:2.2rem;margin:0;color:var(--azul);animation:flutuar 3s ease-in-out infinite}
+  .descricao{max-width:720px;margin:6px auto 0;font-size:1.05rem;line-height:1.3;color:inherit;text-align:center}
+
+  .container{max-width:900px;margin:0 auto;background:var(--branco);border-radius:14px;padding:22px;box-shadow:0 6px 22px rgba(0,0,0,.08);transition:background .2s}
+  body.dark .container{background:#2f2f46;color:var(--texto-claro)}
+
+  .input-group{display:flex;flex-direction:column;gap:12px;align-items:center}
+  .input-group input[type="text"]{width:92%;max-width:440px;padding:12px;border-radius:10px;border:1px solid #d0d3d8;font-size:1rem;background:#fff}
+  body.dark .input-group input[type="text"]{background:#3b3b55;color:#fff;border-color:#4a4a63}
+
+  .buttons{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+  .buttons button{min-width:200px;padding:12px 16px;border-radius:10px;border:none;background:var(--azul);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 14px rgba(0,119,255,.15)}
+  .buttons button:hover{transform:translateY(-3px)}
+
+  .mochila{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:#e7eef6;padding:18px;border-radius:12px;margin:18px 0;min-height:64px}
+  body.dark .mochila{background:#3c3c5a}
+
+  .item{background:var(--azul);color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+
+  .log{text-align:center;font-size:.95rem;color:#555;margin-bottom:12px}
+  body.dark .log{color:#cfcfcf}
+
+  /* Código Java */
+  .codigo{background:#0f1720;color:#00ffe1;padding:18px;border-radius:12px;font-family:monospace;white-space:pre-wrap;font-size:.95rem;box-shadow:0 0 12px #00ffe133;max-height:260px;overflow:auto;margin-bottom:18px}
+  body.dark .codigo{background:#0b0b10}
+
+  .explicacao{margin-top:12px;font-size:1rem;line-height:1.6;color:inherit}
+
+  footer{text-align:center;margin-top:28px;font-size:.9rem;color:#888}
+  body.dark footer{color:#bdbdbd}
+
+  /* Flashcards grande com listagem do lado */
+  #flashcardsBody{background:var(--azul);color:#fff;padding:28px;border-radius:16px;margin-top:28px}
+  #flashcardsBody h1{font-size:2rem;margin:0 0 12px;text-align:center}
+  #flashcardsBody .controls{text-align:center;margin-bottom:12px}
+  #flashcardsBody .controls button{background:#2ed1ff;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:700}
+  #flashcardsBody .wrap{display:grid;grid-template-columns: 1fr 420px;gap:18px;align-items:start}
+  @media (max-width:980px){ #flashcardsBody .wrap{grid-template-columns:1fr} }
+
+  /* left: cards grid */
+  .cards-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+  .card{perspective:1000px;cursor:pointer}
+  .card-inner{position:relative;width:100%;padding-top:70%;transform-style:preserve-3d;transition:transform .6s ease-in-out}
+  .card.flipped .card-inner{transform:rotateY(180deg)}
+  .card-front,.card-back{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,.18);text-align:center}
+  .card-front{background:linear-gradient(135deg,#00c6ff,#0072ff);color:#fff;font-weight:800;font-size:1.3rem}
+  .card-back{background:linear-gradient(135deg,#00b894,#079992);transform:rotateY(180deg);font-size:1rem;padding:20px}
+
+  /* right: método / lista compacta */
+  .methods-list{background:linear-gradient(180deg,#0ea5ff,#0072ff);padding:14px;border-radius:12px;height:100%;box-shadow:inset 0 8px 30px rgba(0,0,0,.08)}
+  .methods-list h3{margin:0 0 8px;font-size:1.1rem}
+  .methods-grid{column-count:2;column-gap:18px;font-size:.95rem}
+  @media (max-width:980px){ .methods-grid{column-count:1} }
+  .methods-grid b{color:#fff}
+
+  @keyframes flutuar{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @media (max-width:720px){ body{padding:14px} header h1{font-size:1.8rem} .buttons button{min-width:140px} .container{padding:16px} }
+</style>
+</head>
+<body>
+  <button id="modoToggle" aria-label="Alternar modo">🌙</button>
+
+  <header>
+    <h1>🎒 Mochila Mágica</h1>
+    <p class="descricao">Uma forma simples e interativa de entender o que é um <strong>ArrayList</strong> em Java.</p>
+  </header>
+
+  <div class="container">
+    <div class="input-group">
+      <input id="itemInput" type="text" placeholder="Digite um item..." />
+      <div class="buttons">
+        <button id="btnAdd">Adicionar</button>
+        <button id="btnRemove">Remover último</button>
+        <button id="btnClear">Limpar tudo</button>
+      </div>
+    </div>
+
+    <div class="mochila" id="mochila"></div>
+    <div class="log" id="log">Nenhuma ação ainda.</div>
+
+    <!-- bloco de código Java (mostra tudo, sem animação frágil) -->
+    <div class="codigo" id="codigoJava" aria-live="polite">
+IMPORT java.util.ArrayList;
+        public class Mochila {
+            public static void main(String[] args) {
+                ArrayList<String> mochila = new ArrayList<>();
+            }
+        }
+    </div>
+
+    <div class="explicacao">
+      <h2>O que seria um ArrayList?</h2>
+      <p>Um <strong>ArrayList</strong> é como uma mochila mágica no Java. Ela não tem tamanho fixo, então você pode colocar quantas coisas quiser lá dentro.</p>
+      <p>Cada vez que você clica em <strong>“Adicionar”</strong>, é como se colocasse um novo item na mochila com o comando <code>add()</code>.</p>
+      <p>Quando clica em um item da mochila, você está usando <code>get()</code> — que só olha o que está lá dentro, sem tirar nada.</p>
+      <p>Se clicar em <strong>“Remover último”</strong>, está usando o <code>remove()</code>, que tira o que foi colocado por último.</p>
+      <p>Agora, com essa Mochila Mágica, você não só entende como funciona, como vê acontecer em tempo real!</p>
+    </div>
+
+    <!-- FLASHCARDS com lista explicativa (mantive o conteúdo / não some nada) -->
+    <div id="flashcardsBody" aria-label="Flashcards">
+      <h1>Aprendendo um pouco mais sobre ArrayList</h1>
+      <div class="controls"><button id="shuffleBtn">🔀 Embaralhar</button></div>
+
+      <div class="wrap">
+        <!-- col esquerda: cards -->
+        <div class="cards-container" id="cardsContainer"></div>
+
+        <!-- col direita: listagem compacta (mantive explicações pequenas, evita sumir texto) -->
+        <div class="methods-list">
+          <h3>Resumo rápido dos métodos</h3>
+          <div class="methods-grid">
+            <div><b>get()</b><br>Abre a caixa e pega o brinquedo em uma posição específica.</div>
+            <div><b>add()</b><br>Coloca um novo brinquedo dentro da caixa.</div>
+            <div><b>remove()</b><br>Tira um brinquedo da caixa (por índice/objeto).</div>
+            <div><b>size()</b><br>Conta quantos brinquedos existem na caixa.</div>
+            <div><b>contains()</b><br>Verifica se um brinquedo específico está na caixa.</div>
+            <div><b>clear()</b><br>Esvazia a caixa completamente.</div>
+            <div><b>indexOf()</b><br>Acha a posição da primeira ocorrência.</div>
+            <div><b>lastIndexOf()</b><br>Acha a posição da última ocorrência.</div>
+            <div><b>isEmpty()</b><br>Verifica se não tem nada.</div>
+            <div><b>toArray()</b><br>Transforma em um array normal.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>3° Informática B — Estudantes: Maria Cecília, Débora, Eduarda, Jessica e Natã.</p>
+    <p>Desenvolvedora: @maria_mfcosta.</p>
+  </footer>
+
+<script>
+  // elementos
+  const mochilaDiv = document.getElementById('mochila');
+  const log = document.getElementById('log');
+  const codigo = document.getElementById('codigoJava');
+  const input = document.getElementById('itemInput');
+  const toggle = document.getElementById('modoToggle');
+  const btnAdd = document.getElementById('btnAdd');
+  const btnRemove = document.getElementById('btnRemove');
+  const btnClear = document.getElementById('btnClear');
+
+  let itens = [];
+
+  // render mochila
+  function atualizarVisual(){
+    mochilaDiv.innerHTML = '';
+    if(itens.length === 0){
+      mochilaDiv.innerHTML = ''; // vazio visual
+      return;
+    }
+    itens.forEach((item, index) => {
+      const el = document.createElement('div');
+      el.className = 'item';
+      el.innerText = item;
+      el.addEventListener('click', () => {
+        log.innerText = `get(${index}) → "${item}"`;
+      });
+      mochilaDiv.appendChild(el);
+    });
+  }
+
+  // monta o código Java (string segura)
+  function montarCodigo(){
+    let linhas = 'import java.util.ArrayList;\\n\\n';
+    linhas += 'public class Mochila {\\n';
+    linhas += '    public static void main(String[] args) {\\n';
+    linhas += '        ArrayList<String> mochila = new ArrayList<>();\\n';
+    itens.forEach(it => {
+      const safe = it.replace(/"/g, '\\"');
+      linhas += `        mochila.add("${safe}");\\n`;
+    });
+    linhas += '    }\\n';
+    linhas += '}';
+    return linhas;
+  }
+
+  // atualiza o bloco de código (sem animação frágil)
+  function atualizarCodigo(){
+    codigo.textContent = montarCodigo();
+  }
+
+  // ações
+  function addItem(){
+    const val = input.value.trim();
+    if(!val) return;
+    input.classList.add('inputFlash');
+    setTimeout(()=> input.classList.remove('inputFlash'),900);
+    itens.push(val);
+    atualizarVisual();
+    atualizarCodigo();
+    log.innerText = `add("${val}") — Adicionado à mochila`;
+    input.value = '';
+    input.focus();
+  }
+
+  function removeLast(){
+    if(itens.length === 0){ log.innerText='A mochila está vazia.'; return; }
+    const rem = itens.pop();
+    atualizarVisual();
+    atualizarCodigo();
+    log.innerText = `remove("${rem}") — Último item removido`;
+  }
+
+  function clearAll(){
+    itens = [];
+    atualizarVisual();
+    atualizarCodigo();
+    log.innerText = 'A mochila foi esvaziada!';
+  }
+
+  // toggle modo, persistência
+  function toggleModo(){
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    toggle.innerText = isDark ? '☀' : '🌙';
+    localStorage.setItem('modoEscuro', isDark ? 'sim':'nao');
+  }
+  toggle.addEventListener('click', toggleModo);
+
+  // botões / enter
+  btnAdd.addEventListener('click', addItem);
+  btnRemove.addEventListener('click', removeLast);
+  btnClear.addEventListener('click', clearAll);
+  input.addEventListener('keydown', e => { if(e.key==='Enter') addItem(); });
+
+  // on load: modo e código inicial
+  window.addEventListener('DOMContentLoaded', () => {
+    if(localStorage.getItem('modoEscuro') === 'sim'){
+      document.body.classList.add('dark');
+      toggle.innerText = '☀';
+    }
+    atualizarCodigo();
+  });
+
+  // ------------- flashcards --------------
+  const terms = [
+    {term:"ArrayList",desc:"Uma caixa mágica que guarda várias coisas e pode crescer ou encolher quando você quiser."},
+    {term:"add()",desc:"Coloca um novo brinquedo dentro da caixa."},
+    {term:"get()",desc:"Abre a caixa e pega o brinquedo que está em uma posição específica."},
+    {term:"set()",desc:"Troca o brinquedo de um lugar por outro novo."},
+    {term:"remove()",desc:"Tira um brinquedo da caixa."},
+    {term:"size()",desc:"Conta quantos brinquedos estão dentro da caixa."},
+    {term:"clear()",desc:"Esvazia a caixa e tira todos os brinquedos."},
+    {term:"isEmpty()",desc:"Olha se a caixa está vazia."},
+    {term:"contains()",desc:"Vê se um brinquedo específico está na caixa."},
+    {term:"indexOf()",desc:"Descobre em qual lugar está o brinquedo pela primeira vez."},
+    {term:"lastIndexOf()",desc:"Descobre onde está o brinquedo pela última vez."},
+    {term:"toArray()",desc:"Transforma a caixa mágica em uma caixa comum (lista simples)."}
+  ];
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} }
+
+  function renderCards(){
+    const container = document.getElementById('cardsContainer');
+    container.innerHTML = '';
+    const flip = document.getElementById('flipSound');
+    terms.forEach(t => {
+      const c = document.createElement('div'); c.className='card';
+      c.innerHTML = `<div class="card-inner">
+        <div class="card-front">${t.term}</div>
+        <div class="card-back">${t.desc}</div>
+      </div>`;
+      c.addEventListener('click', ()=> {
+        c.classList.toggle('flipped');
+        try{ flip.currentTime=0; flip.play().catch(()=>{}); }catch(e){}
+      });
+      container.appendChild(c);
+    });
+  }
+
+  document.getElementById('shuffleBtn').addEventListener('click', ()=>{ shuffle(terms); renderCards(); });
+  shuffle(terms); renderCards();
+</script>
+</body>
+</html>
